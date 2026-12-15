@@ -1,0 +1,25 @@
+{
+  "name": "barga-sketch",
+  "version": "0.1.0",
+  "description": "Sketch website components on an iPad with Apple Pencil; the agent turns each sketch into design variants or a real component.",
+  "author": {
+    "name": "Barga"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Barga Sketch",
+    "shortDescription": "iPad sketches to website components",
+    "longDescription": "Draw a website section on an iPad with Apple Pencil, send it, and get design variants or a real component back.",
+    "developerName": "Barga",
+    "category": "Design",
+    "capabilities": [
+      "Instructions"
+    ],
+    "defaultPrompt": [
+      "Start Barga Sketch for this project.",
+      "Make variants from my last sketch."
+    ]
+  },
+  "homepage": "https://github.com/Barga-studio/barga-sketch",
+  "repository": "https://github.com/Barga-studio/barga-sketch"
+}

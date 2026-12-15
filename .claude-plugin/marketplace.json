@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "barga-sketch",
+  "description": "Sketch website components on an iPad; an AI agent turns each sketch into variants.",
+  "owner": { "name": "Barga" },
+  "plugins": [
+    {
+      "name": "barga-sketch",
+      "description": "iPad sketch tool for website components, with the skill that reads sketches and answers with variants.",
+      "source": "./",
+      "category": "design"
+    }
+  ]
+}

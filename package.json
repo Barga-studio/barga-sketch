@@ -1,0 +1,25 @@
+{
+  "name": "barga-sketch",
+  "version": "0.1.0",
+  "description": "Sketch website components on an iPad with Apple Pencil; an AI agent turns each sketch into variants.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "barga-sketch": "bin/barga-sketch.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.3"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "barga-sketch",
+  "version": "0.1.0",
+  "description": "Sketch website components on an iPad with Apple Pencil; the agent turns each sketch into design variants or a real component.",
+  "author": {
+    "name": "Barga"
+  },
+  "homepage": "https://github.com/Barga-studio/barga-sketch",
+  "repository": "https://github.com/Barga-studio/barga-sketch"
+}
