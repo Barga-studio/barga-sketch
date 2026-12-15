@@ -144,6 +144,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .layer__eye { display: grid; place-items: center; width: 38px; border-radius: 12px; }
 .layer__eye:disabled { opacity: 0.3; cursor: default; }
 .bar--selection { white-space: nowrap; }
+/* On a narrow screen the centred selection bar would cover the layers bar: lift it above. */
+@media (max-width: 1300px) { .bar--selection { bottom: calc(var(--margin) + 68px); } }
 
 /* Pencil layer: the stroke is drawn here live, above the drawing and below the interface. */
 .live-stroke { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; }

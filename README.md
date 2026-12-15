@@ -4,6 +4,27 @@ Sketch website components on an iPad with Apple Pencil. Your AI agent (Claude
 Code, Codex…) reads each sketch and answers with design variants, or builds the
 real component, and the result comes back on the iPad.
 
+![The drawing screen: tool wheel, a desktop frame with placeholders and a label for the agent](docs/sketch.jpg)
+
+## How it works
+
+**1. Sketch and send.** Draw the component in a frame, add labels for what the
+drawing does not say, and send one frame or the whole drawing.
+
+![The send dialog: choose the area, sketch or real component, number of versions](docs/send.jpg)
+
+**2. The agent answers.** Its variants appear in the history, next to your
+sketch.
+
+![The history: your sketch and three variants from the agent](docs/history.jpg)
+
+**3. Correct on top.** Draw over a variant, label what to change, and send it
+back.
+
+![Drawing over a variant: the title circled, with a label asking to move it](docs/draw-over.jpg)
+
+## Features
+
 - **Draw**: tool wheel, live-smoothed pencil (0–100), three layers, frames at
   real screen size (desktop, tablet, mobile), placeholders for images and text.
 - **Brief**: yellow labels with an arrow, addressed to the agent.

@@ -71,7 +71,7 @@ if (command === 'start') {
   const browser = await chromium.launch({ channel: 'chrome' }).catch(() => fail('Google Chrome is required for screenshots and was not found.'))
   try {
     const page = await browser.newPage({ viewport: { width: Number(o.width) || 1440, height: Number(o.height) || 900 }, reducedMotion: 'reduce' })
-    await page.goto(/^https?:/.test(source) ? source : pathToFileURL(path.resolve(source)).href, { waitUntil: 'load', timeout: 30000 })
+    await page.goto(/^(https?|file):/.test(source) ? source : pathToFileURL(path.resolve(source)).href, { waitUntil: 'load', timeout: 30000 })
     await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
     await page.evaluate(() => document.fonts.ready)
     await page.waitForTimeout(500)
