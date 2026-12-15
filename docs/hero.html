@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Barga Sketch: iPad and agent</title>
+<!-- Source of docs/hero.jpg: node bin/barga-sketch.js shot docs/hero.html docs/hero.jpg --width 1600 --height 880 -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1600px; height: 880px; position: relative; overflow: hidden; background: #f4f1ec; color: #1b1a19;
+    font: 500 17px/1.4 -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif; }
+  .cap { position: absolute; font-size: 15px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6d6861; }
+
+  .ipad { position: absolute; left: 56px; top: 128px; width: 902px; padding: 21px; border-radius: 46px; background: #1b1a19;
+    box-shadow: 0 0 0 2px #3b3835, 0 40px 80px -30px rgba(27,26,25,.45); }
+  .ipad img { display: block; width: 860px; height: 598px; border-radius: 26px; }
+  .pencil { position: absolute; left: 330px; top: 806px; width: 420px; height: 20px; border-radius: 4px 10px 10px 4px; background: #fbfaf8;
+    box-shadow: inset 0 0 0 1px #cbc5ba, 0 12px 18px -10px rgba(27,26,25,.45); }
+  .pencil::before { content: ""; position: absolute; left: -34px; top: 0; border: 10px solid transparent; border-right: 34px solid #cbc5ba; border-left: 0; }
+  .pencil::after { content: ""; position: absolute; left: 96px; top: 1px; width: 1px; height: 18px; background: #cbc5ba; }
+
+  .term { position: absolute; left: 1050px; top: 128px; width: 494px; height: 430px; border-radius: 18px; background: #1b1a19; color: #e9e4dc;
+    box-shadow: 0 40px 80px -30px rgba(27,26,25,.45); font: 500 15px/1.7 "SF Mono", Menlo, monospace; overflow: hidden; }
+  .term header { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; background: #2a2826; color: #a39d94; font: 600 13px -apple-system, sans-serif; }
+  .term header i { width: 11px; height: 11px; border-radius: 50%; background: #4a4642; }
+  .term header span { margin-left: 8px; }
+  .term pre { padding: 16px 18px; font: inherit; white-space: pre-wrap; }
+  .term b { color: #ffdd5c; font-weight: 600; } .term em { color: #8f897f; font-style: normal; } .term u { color: #a8cf8f; text-decoration: none; }
+
+  .variants { position: absolute; left: 1050px; top: 672px; width: 494px; display: flex; gap: 13px; }
+  .variants img { width: 156px; height: 98px; border-radius: 10px; object-fit: cover; box-shadow: 0 16px 28px -16px rgba(27,26,25,.5); }
+  svg { position: absolute; inset: 0; }
+  .tag { position: absolute; padding: 5px 12px; border-radius: 999px; background: #ffdd5c; font-size: 14px; font-weight: 600; }
+</style>
+<body>
+  <p class="cap" style="left: 78px; top: 76px">You, on the iPad</p>
+  <p class="cap" style="left: 1050px; top: 76px">Your agent, on the computer</p>
+  <p class="cap" style="left: 1050px; top: 630px">Back in your history</p>
+
+  <div class="ipad"><img src="sketch.jpg" alt=""></div>
+  <div class="pencil"></div>
+
+  <div class="term">
+    <header><i></i><i></i><i></i><span>Claude Code · Codex · any agent</span></header>
+<pre><em>$</em> barga-sketch wait
+<b>New sketch</b> · Desktop 1440 · 3 variants
+
+<u>●</u> Reading sketch.png and its scene
+  Image, Heading 1, Button
+  Label: “Opacity gradient” → right panel
+<u>●</u> Designing 3 variants with DESIGN.md
+
+<em>$</em> barga-sketch variants &lt;id&gt; 1.jpg 2.jpg 3.jpg
+<b>Variants ready in the iPad history</b></pre>
+  </div>
+
+  <div class="variants"><img src="variant-1.jpg" alt=""><img src="variant-2.jpg" alt=""><img src="variant-3.jpg" alt=""></div>
+
+  <svg viewBox="0 0 1600 880" fill="none" stroke="#1b1a19" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M968 250 H1036"/><path d="M1026 241 l10 9 -10 9"/>
+    <path d="M1036 721 H968"/><path d="M978 712 l-10 9 10 9"/>
+  </svg>
+  <span class="tag" style="left: 962px; top: 206px">sketch</span>
+  <span class="tag" style="left: 956px; top: 737px">variants</span>
+</body>
+</html>

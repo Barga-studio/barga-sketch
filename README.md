@@ -4,7 +4,7 @@ Sketch website components on an iPad with Apple Pencil. Your AI agent (Claude
 Code, Codex…) reads each sketch and answers with design variants, or builds the
 real component, and the result comes back on the iPad.
 
-![The drawing screen: tool wheel, a desktop frame with placeholders and a label for the agent](docs/sketch.jpg)
+![You sketch on the iPad; the agent on your computer reads the sketch and sends variants back to the iPad](docs/hero.jpg)
 
 ## How it works
 
