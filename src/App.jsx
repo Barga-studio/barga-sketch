@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Excalidraw, CaptureUpdateAction, convertToExcalidrawElements, exportToBlob, newElementWith, serializeAsJSON } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import { createStabilizer, finalize, radiusFor } from './smoothing.js'
+import { createGraphite, tiltOf } from './graphite.js'
 import { reattach } from './labels.js'
 import { LAYERS, arrangeLayers } from './layers.js'
 import { frameElements, listFrames } from './send.js'
@@ -18,6 +19,9 @@ const FRAMES = [
   { name: 'Tablet', w: 768, h: 1024 },
   { name: 'Mobile', w: 390, h: 844 },
 ]
+const LOGO_FRAME = { name: 'Logo', w: 512, h: 512 } // an artboard, not a screen
+
+const MODES = { sketch: 'Sketch', component: 'Real component', logo: 'Logo' }
 
 const INITIAL_STATE = { currentItemRoughness: 0, currentItemStrokeWidth: 2, currentItemFontFamily: 2 }
 
@@ -121,7 +125,9 @@ export default function App() {
 
   // Settings: size and opacity per tool, pencil smoothing, active layer.
   const [settings, setSettings] = useState(() => read(SETTINGS_KEY, { smoothing: 50, layer: 'foreground', hidden: [], tools: {} }))
-  const { size = 2, opacity = 100 } = settings.tools[tool] ?? {}
+  // The soft pencil is ours: for Excalidraw it is the pencil (freedraw).
+  const shownTool = tool === 'freedraw' && settings.soft ? 'graphite' : tool
+  const { size = 2, opacity = 100 } = settings.tools[shownTool] ?? {}
   const current = useRef(settings)
   current.current = settings
   useEffect(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)), [settings])
@@ -287,6 +293,12 @@ export default function App() {
           globalAlpha: state.currentItemOpacity / 100, lineCap: 'round', lineJoin: 'round',
         },
       }
+      if (current.current.soft) {
+        stroke.graphite = createGraphite(ctx, state.currentItemStrokeColor, state.currentItemStrokeWidth * 2 * state.zoom.value, state.currentItemOpacity / 100)
+        stroke.pressure = e.pressure || 0.5
+        stroke.graphite.to(...stroke.points[0], stroke.pressure, tiltOf(e))
+        return
+      }
       draw()
     }
 
@@ -297,18 +309,25 @@ export default function App() {
       for (const ev of coalesced.length ? coalesced : [e]) {
         stroke.pencil = stroke.at(ev)
         const point = stroke.stabilizer.follow(stroke.pencil)
-        if (point) stroke.points.push(point)
+        if (!point) continue
+        if (stroke.graphite) stroke.graphite.to(...point, (stroke.pressure = ev.pressure || stroke.pressure), tiltOf(ev))
+        else stroke.points.push(point)
       }
-      draw()
+      if (!stroke.graphite) draw()
     }
 
     const end = (e) => {
       if (e.pointerId !== stroke?.id) return
       e.stopPropagation()
+      const { graphite } = stroke
+      if (graphite && e.type === 'pointerup') {
+        graphite.to(...stroke.at(e), stroke.pressure, tiltOf(e))
+        placeGraphite(graphite.box())
+      }
       ctx.clearRect(0, 0, canvas.current.width, canvas.current.height)
       const points = [...stroke.points, stroke.at(e)]
       stroke = null
-      if (e.type === 'pointerup') placeStroke(points)
+      if (!graphite && e.type === 'pointerup') placeStroke(points)
     }
 
     el.addEventListener('pointerdown', start, true)
@@ -347,11 +366,38 @@ export default function App() {
     arrange()
   }
 
+  // The finished soft-pencil stroke becomes an image: Excalidraw has no stroke whose darkness varies along it.
+  // shortcut: the image keeps the resolution of the zoom it was drawn at (blurry if enlarged a lot), and the eraser
+  // removes the whole stroke; move to a vector brush if logos need to be traced from it.
+  function placeGraphite([left, top, right, bottom]) {
+    const scale = canvas.current.width / canvas.current.getBoundingClientRect().width
+    const [x, y] = [Math.max(0, Math.floor(left)), Math.max(0, Math.floor(top))]
+    const [w, h] = [Math.ceil(right) - x, Math.ceil(bottom) - y]
+    const crop = document.createElement('canvas')
+    crop.width = w * scale
+    crop.height = h * scale
+    crop.getContext('2d').drawImage(canvas.current, x * scale, y * scale, crop.width, crop.height, 0, 0, crop.width, crop.height)
+    const state = api.getAppState()
+    const zoom = state.zoom.value
+    const fileId = `graphite-${Date.now()}-${Math.round(Math.random() * 1e6)}`
+    api.addFiles([{ id: fileId, dataURL: crop.toDataURL('image/png'), mimeType: 'image/png', created: Date.now() }])
+    const [sx, sy] = [x / zoom - state.scrollX, y / zoom - state.scrollY]
+    const existing = api.getSceneElements()
+    const frame = existing.find((el) => el.type === 'frame' && sx >= el.x && sx <= el.x + el.width && sy >= el.y && sy <= el.y + el.height)
+    const [image] = convertToExcalidrawElements([
+      { type: 'image', fileId, status: 'saved', x: sx, y: sy, width: w / zoom, height: h / zoom, customData: { zone: 'Soft pencil' } },
+    ])
+    api.updateScene({ elements: [...existing, { ...image, frameId: frame?.id ?? null }], captureUpdate: CaptureUpdateAction.IMMEDIATELY })
+    arrange()
+  }
+
   const afterGesture = () => setTimeout(() => arrange(), 0)
 
   // Each tool keeps its size and its opacity. Drawing tools stay in hand after a stroke.
   function pickTool(type) {
     const { size = 2, opacity = 100 } = current.current.tools[type] ?? {}
+    if (type === 'freedraw' || type === 'graphite') setSettings((s) => ({ ...s, soft: type === 'graphite' }))
+    if (type === 'graphite') type = 'freedraw'
     api.setActiveTool({ type, locked: ['freedraw', 'line', 'rectangle', 'ellipse', 'eraser'].includes(type) })
     api.updateScene({ appState: { currentItemStrokeWidth: size, currentItemOpacity: opacity } })
     setPanel(null)
@@ -369,7 +415,7 @@ export default function App() {
   // A setting applies to the next strokes and to the selection.
   function setSetting(field, value) {
     const [property, currentItem] = field === 'size' ? ['strokeWidth', 'currentItemStrokeWidth'] : ['opacity', 'currentItemOpacity']
-    setSettings((s) => ({ ...s, tools: { ...s.tools, [tool]: { ...s.tools[tool], [field]: value } } }))
+    setSettings((s) => ({ ...s, tools: { ...s.tools, [shownTool]: { ...s.tools[shownTool], [field]: value } } }))
     updateSelection({ [property]: value }, { [currentItem]: value })
   }
 
@@ -650,7 +696,7 @@ export default function App() {
       {api && (
         <>
           <Wheel
-            tool={tool}
+            tool={shownTool}
             pickTool={pickTool}
             size={size}
             opacity={opacity}
@@ -720,6 +766,7 @@ export default function App() {
                 {FRAMES.map((f) => (
                   <button key={f.name} onClick={() => addFrame(f)}>{f.name} <small>{f.w} × {f.h}</small></button>
                 ))}
+                <button onClick={() => addFrame(LOGO_FRAME)}>Logo <small>{LOGO_FRAME.w} × {LOGO_FRAME.h}</small></button>
               </div>
               <h3>Placeholder</h3>
               <div className="panel__list">
@@ -798,10 +845,10 @@ export default function App() {
         {sends.map((send) => (
           <article key={send.id} className="send">
             <header>
-              <h3>{send.component || (send.mode === 'component' ? 'Component' : 'Sketch')}</h3>
+              <h3>{send.component || MODES[send.mode] || MODES.sketch}</h3>
               <span className="send__status" data-status={send.status}>{send.status}</span>
               <small>
-                {when(send.date)} · {send.mode === 'component' ? 'real component' : 'sketch'}
+                {when(send.date)} · {(MODES[send.mode] || MODES.sketch).toLowerCase()}
                 {send.overVariant && ' · correction of a variant'}
               </small>
             </header>
@@ -883,6 +930,7 @@ export default function App() {
             <legend>What you are sending</legend>
             <label><input type="radio" name="mode" value="sketch" defaultChecked /> Sketch: Claude proposes variants</label>
             <label><input type="radio" name="mode" value="component" /> Real component: Claude builds it properly</label>
+            <label><input type="radio" name="mode" value="logo" /> Logo: Claude proposes marks</label>
           </fieldset>
           <label>Number of versions <input type="number" name="variants" min="1" max="6" defaultValue="3" inputMode="numeric" /></label>
           <label>Target component <input type="text" name="component" placeholder="hero, service card…" /></label>

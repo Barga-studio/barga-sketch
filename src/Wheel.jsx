@@ -12,6 +12,7 @@ export const Icon = ({ d, children, size = 24 }) => (
 export const ICONS = {
   selection: 'M5 3.5l14 6.5-6 2.2-2.2 6z',
   freedraw: 'M4 20l1.2-4.4L16.5 4.3a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.4 18.8z M14.5 6.5l3 3',
+  graphite: 'M7 15l1-3.600 8-8a1.500 1.500 0 0 1 2.100 0l.500.500a1.500 1.500 0 0 1 0 2.100l-8 8z M4 20.500c2.700-1.600 5.300 1.600 8 0s5.300-1.600 8 0',
   line: 'M6.5 17.5l11-11 M5 19h.01 M19 5h.01',
   rectangle: 'M6 6.5h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z',
   ellipse: 'M12 5.5c4.7 0 8.5 2.9 8.5 6.5s-3.8 6.5-8.5 6.5S3.500 15.600 3.500 12 7.300 5.500 12 5.500z',
@@ -35,6 +36,7 @@ export const ICONS = {
 
 const TOOLS = [
   { type: 'freedraw', name: 'Pencil' },
+  { type: 'graphite', name: 'Soft pencil' },
   { type: 'line', name: 'Straight line' },
   { type: 'rectangle', name: 'Rectangle' },
   { type: 'ellipse', name: 'Ellipse' },
@@ -76,7 +78,7 @@ export function Wheel({ tool, pickTool, size, opacity, smoothing, colors, panel,
         className="wheel__setting"
         style={onRing(150, 52)}
         aria-label={`Smoothing: ${smoothing}`}
-        disabled={tool !== 'freedraw'}
+        disabled={tool !== 'freedraw' && tool !== 'graphite'}
         {...chip('smoothing')}
       >
         <Icon d={ICONS.wave} size={14} />

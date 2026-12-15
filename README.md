@@ -27,11 +27,15 @@ back.
 
 - **Draw**: tool wheel, live-smoothed pencil (0–100), three layers, frames at
   real screen size (desktop, tablet, mobile), placeholders for images and text.
+- **Soft pencil**: graphite that reacts to the Apple Pencil. Press harder for a
+  darker line, lay the pencil on its side for a wide, light one.
+- **Logos**: a square logo artboard and a logo mode: the agent answers a rough
+  mark with clean SVG proposals, shown large, small and reversed.
 - **Brief**: yellow labels with an arrow, addressed to the agent.
 - **Start from what exists**: capture a page of the site, or import an image, and
   draw over it.
-- **Send** one frame or the whole drawing, as a sketch (N variants) or as a real
-  component.
+- **Send** one frame or the whole drawing, as a sketch (N variants), a real component
+  or a logo.
 - **History**: every send, its status, the agent's variants; pick one, or draw
   over it and send a correction.
 - **Per project**: colours come from the project's `DESIGN.md`; sketches are

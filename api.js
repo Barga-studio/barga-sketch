@@ -102,7 +102,7 @@ export function saveSend(project, { png, scene, mode, variants, component, note,
   const send = {
     id,
     date: date.toISOString(),
-    mode: mode === 'component' ? 'component' : 'sketch',
+    mode: ['component', 'logo'].includes(mode) ? mode : 'sketch',
     variants: Math.min(6, Math.max(1, Number(variants) || 1)),
     component: String(component ?? ''),
     note: String(note ?? ''),
